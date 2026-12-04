@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>牦牛AI · 九班人自己的AI</title>
+<style>
+  :root{
+    --bg:#0e1116;--panel:#151a21;--panel-2:#1b212a;--line:#262e39;
+    --text:#e6ebf2;--dim:#8a96a6;--accent:#5b8cff;--user:#2f6feb;--radius:12px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:'PingFang SC','Microsoft YaHei','Helvetica Neue',sans-serif;
+    background:var(--bg);color:var(--text);min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{width:100%;max-width:860px;padding:0 18px;}
+  header{padding:64px 0 40px;text-align:center;}
+  header h1{font-size:34px;font-weight:700;letter-spacing:1px;}
+  header h1 .badge{display:inline-block;margin-right:10px;padding:2px 10px;font-size:14px;color:var(--accent);border:1px solid var(--accent);border-radius:6px;vertical-align:middle;transform:translateY(-3px);}
+  header p{margin-top:14px;color:var(--dim);font-size:15px;line-height:1.8;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;margin-bottom:22px;}
+  .card h2{font-size:17px;font-weight:600;margin-bottom:14px;}
+  .card p{color:var(--dim);font-size:14px;line-height:1.8;}
+  .download-btn{
+    display:inline-block;margin-top:18px;padding:13px 34px;font-size:15px;font-weight:600;
+    color:#fff;background:var(--user);border-radius:10px;text-decoration:none;transition:.2s;
+  }
+  .download-btn:hover{filter:brightness(1.1);}
+  .download-note{margin-top:10px;font-size:12px;color:var(--dim);}
+  .chat-box{display:flex;flex-direction:column;height:460px;}
+  .messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px 8px;}
+  .messages::-webkit-scrollbar{width:6px;}
+  .messages::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px;}
+  .message{max-width:82%;padding:10px 13px;font-size:14px;line-height:1.7;word-break:break-word;border-radius:12px;animation:pop .25s ease-out;}
+  .message.ai{align-self:flex-start;background:var(--panel-2);border:1px solid var(--line);border-top-left-radius:4px;}
+  .message.user{align-self:flex-end;background:var(--user);color:#fff;border-top-right-radius:4px;}
+  .input-wrapper{display:flex;gap:10px;margin-top:12px;}
+  .message-input{flex:1;padding:10px 13px;font-size:14px;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:9px;outline:none;font-family:inherit;}
+  .message-input:focus{border-color:var(--accent);}
+  .send-btn{padding:10px 20px;font-size:14px;font-weight:600;color:#fff;background:var(--user);border:none;border-radius:9px;cursor:pointer;font-family:inherit;}
+  .send-btn:hover{filter:brightness(1.1);}
+  .send-btn:disabled{opacity:.5;cursor:not-allowed;}
+  .chat-link{display:block;text-align:center;margin-top:14px;font-size:13px;color:var(--accent);text-decoration:none;}
+  footer{padding:34px 0 40px;text-align:center;font-size:12px;color:var(--dim);}
+  footer span{color:var(--accent);font-weight:600;}
+  @keyframes pop{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  @media (max-width:640px){
+    header h1{font-size:24px;}
+    .chat-box{height:400px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="badge">九班</span>牦牛AI · 九班人自己的AI</h1>
+    <p>八年级九班专属智能助手，认识全班 62 位同学和 11 位老师。<br>可以聊天、算数学、生成图片，支持单次会话记忆。</p >
+  </header>
+
+  <div class="card">
+    <h2>下载安卓版</h2>
+    <p>下载安装包后安装运行，即可离线使用完整版牦牛AI（需联网调用模型接口）。</p >
+    <a class="download-btn" href=" " download>下载安装包</a >
+    <div class="download-note">文件：setup.exe · 如链接失效请在 GitHub Releases 页面获取</div>
+  </div>
+
+  <div class="card">
+    <h2>在线体验</h2>
+    <div class="chat-box">
+      <div class="messages" id="messageContainer"></div>
+      <div class="input-wrapper">
+        <input type="text" class="message-input" id="messageInput" placeholder="问点什么..." />
+        <button class="send-btn" id="sendButton">发送</button>
+      </div>
+    </div>
+    <a class="chat-link" href="./chat.html">打开完整聊天页 →</a >
+  </div>
+
+  <footer>技术支持：灿然科技<span>牦牛工作室 Maoniu studio</span> · 为九班同学量身定制</footer>
+</div>
+
+<script>
+(function(){
+  const API_KEY='sk-Yk0gwDc3Wy86gtcMpH1pdCExAJJQ9hQJSjBdJujqz1K7dq53';
+  const API_URL='https://apihub.agnes-ai.com/v1/chat/completions';
+  const API_MODEL='agnes-3.0-flash';
+  const history=[];
+
+  const container=document.getElementById('messageContainer');
+  const input=document.getElementById('messageInput');
+  const btn=document.getElementById('sendButton');
+
+  function add(text,role){
+    const d=document.createElement('div');
+    d.className='message '+role;
+    d.textContent=text;
+    container.appendChild(d);
+    container.scrollTop=container.scrollHeight;
+  }
+
+  async function send(){
+    const text=input.value.trim();
+    if(!text)return;
+    add(text,'user');input.value='';btn.disabled=true;
+    try{
+      const msgs=[{role:'system',content:'你是牦牛AI，八年级九班的专属智能助手。回答简洁、友好，可以多用emoji。'},...history.slice(-10),{role:'user',content:text}];
+      const res=await fetch(API_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+API_KEY},
+        body:JSON.stringify({model:API_MODEL,messages:msgs,temperature:0.7,max_tokens:600})
+      });
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      const data=await res.json();
+      const reply=data?.choices?.[0]?.message?.content||'（空回复）';
+      history.push({role:'user',content:text});
+      history.push({role:'assistant',content:reply});
+      add(reply,'ai');
+    }catch(e){
+      add('请求失败：'+e.message,'ai');
+    }finally{btn.disabled=false;}
+  }
+
+  btn.addEventListener('click',send);
+  input.addEventListener('keypress',e=>{if(e.key==='Enter')send();});
+})();
+</script>
+</body>
+</html>

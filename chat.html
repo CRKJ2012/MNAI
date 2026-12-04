@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0, minimum-scale=0.5">
+<title>牦牛AI · 九班人自己的AI</title>
+<style>
+  :root{
+    --bg:#0e1116;--panel:#151a21;--panel-2:#1b212a;--line:#262e39;
+    --text:#e6ebf2;--dim:#8a96a6;--accent:#5b8cff;--user:#2f6feb;--radius:12px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:'PingFang SC','Microsoft YaHei','Helvetica Neue',sans-serif;
+    background:var(--bg);color:var(--text);height:100vh;width:100vw;overflow:hidden;
+    display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- 启动 ---------- */
+  #startup{
+    position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;background:var(--bg);transition:opacity .5s ease;
+  }
+  .particle-field,.data-stream,.yak-core,.quantum-ring,.energy-vortex,.class-matrix,.loader-bar{display:none;}
+  .launch-title{font-size:34px;font-weight:700;letter-spacing:2px;color:var(--text);}
+  .launch-subtitle{margin-top:10px;font-size:14px;color:var(--dim);letter-spacing:1px;}
+  .boot-log{
+    width:min(520px,86vw);height:150px;margin-top:26px;padding:14px 16px;
+    border:1px solid var(--line);border-radius:var(--radius);
+    background:var(--panel);font-family:ui-monospace,Consolas,monospace;
+    font-size:12px;line-height:2;color:var(--dim);overflow:hidden;position:relative;
+  }
+  .boot-log::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 60%,var(--panel) 100%);}
+  .boot-line{white-space:pre-wrap;animation:pop .3s ease-out;}
+  .boot-line b{color:var(--accent);font-weight:600;}
+  .boot-line .dot{color:#3fbf7f;}
+  .quantum-loader{width:min(520px,86vw);margin-top:20px;}
+  .loader-text{font-size:12px;color:var(--dim);margin-bottom:8px;}
+  .quantum-progress{height:3px;width:0%;background:var(--accent);animation:fill 3.2s ease forwards;}
+
+  /* ---------- 关闭 ---------- */
+  #shutdown{position:fixed;inset:0;z-index:2000;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;}
+  .shutdown-container{display:none;}
+  .goodbye-text{font-size:22px;color:var(--dim);letter-spacing:1px;}
+
+  /* ---------- 主界面 ---------- */
+  #app{display:none;flex:1;flex-direction:column;min-height:0;}
+  .app-header{
+    flex-shrink:0;padding:14px 20px;display:flex;align-items:center;gap:12px;
+    border-bottom:1px solid var(--line);background:var(--panel);
+  }
+  .app-header .badge{padding:2px 8px;font-size:11px;border-radius:6px;color:var(--accent);border:1px solid var(--accent);line-height:1.6;}
+  .app-header h1{font-size:15px;font-weight:600;letter-spacing:.5px;}
+  .app-header .subtitle{font-size:12px;color:var(--dim);margin-left:auto;}
+
+  .chat-container{flex:1;min-height:0;width:100%;max-width:820px;margin:0 auto;padding:16px 14px 80px;display:flex;flex-direction:column;}
+  .messages{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:4px 2px 8px;}
+  .messages::-webkit-scrollbar{width:6px;}
+  .messages::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px;}
+
+  .message{max-width:82%;padding:11px 14px;font-size:14.5px;line-height:1.75;word-break:break-word;border-radius:var(--radius);animation:pop .25s ease-out;}
+  .message.ai{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-top-left-radius:4px;}
+  .message.user{align-self:flex-end;background:var(--user);color:#fff;border-top-right-radius:4px;}
+  .message.system{align-self:center;max-width:70%;text-align:center;font-size:12px;color:var(--dim);background:transparent;border:1px dashed var(--line);border-radius:9px;padding:6px 12px;}
+
+  .input-container{flex-shrink:0;margin-top:12px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);}
+  .input-wrapper{display:flex;gap:10px;align-items:center;}
+  .message-input{flex:1;padding:10px 13px;font-size:14.5px;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:9px;outline:none;font-family:inherit;transition:.2s;}
+  .message-input::placeholder{color:#6f7b8b;}
+  .message-input:focus{border-color:var(--accent);}
+  .send-btn{padding:10px 20px;font-size:14px;font-weight:600;color:#fff;background:var(--user);border:none;border-radius:9px;cursor:pointer;font-family:inherit;transition:.2s;}
+  .send-btn:hover{filter:brightness(1.1);}
+  .send-btn:disabled{opacity:.5;cursor:not-allowed;}
+
+  .exit-section{flex-shrink:0;display:flex;justify-content:center;margin-top:10px;}
+  .exit-btn{padding:8px 18px;font-size:12.5px;color:var(--dim);background:transparent;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-family:inherit;transition:.2s;}
+  .exit-btn:hover{color:var(--text);border-color:var(--dim);}
+
+  .footer-support{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:6px 14px;text-align:center;font-size:11px;color:var(--dim);background:var(--panel);border-top:1px solid var(--line);}
+  .footer-support span{color:var(--accent);font-weight:600;}
+
+  .thinking-animation{display:flex;gap:6px;padding:4px 0;}
+  .thinking-dot{width:6px;height:6px;border-radius:50%;background:var(--dim);animation:blink 1.2s ease-in-out infinite;}
+  .thinking-dot:nth-child(2){animation-delay:.15s;}
+  .thinking-dot:nth-child(3){animation-delay:.3s;}
+  .searching-status{display:flex;gap:6px;align-items:center;color:var(--dim);font-size:13px;}
+  .searching-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:blink 1.1s ease-in-out infinite;}
+  .typing-container{position:relative;}
+  .typing-cursor{display:inline-block;width:2px;height:1.05em;margin-left:2px;background:var(--accent);vertical-align:middle;animation:caret 1s step-end infinite;}
+
+  .image-message img{max-width:100%;margin-top:10px;display:block;cursor:pointer;border-radius:10px;border:1px solid var(--line);}
+  .image-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .image-btn{padding:6px 12px;font-size:12.5px;font-family:inherit;cursor:pointer;color:var(--accent);background:transparent;border:1px solid var(--line);border-radius:8px;transition:.2s;}
+  .image-btn:hover{border-color:var(--accent);}
+  .attribution{margin-top:6px;font-size:11.5px;color:var(--dim);}
+  .image-preview-overlay{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out;}
+  .image-preview-overlay img{max-width:92vw;max-height:92vh;border-radius:10px;}
+
+  @keyframes fill{0%{width:0%;}100%{width:100%;}}
+  @keyframes pop{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes blink{0%,100%{opacity:.3;}50%{opacity:1;}}
+  @keyframes caret{0%,50%{opacity:1;}51%,100%{opacity:0;}}
+
+  @media (max-width:640px){
+    .launch-title{font-size:26px;}
+    .launch-subtitle{font-size:12.5px;}
+    .app-header h1{font-size:13.5px;}
+    .app-header .subtitle{display:none;}
+    .chat-container{padding:12px 10px 76px;}
+    .message{max-width:88%;font-size:14px;}
+    .input-wrapper{flex-direction:column;align-items:stretch;}
+    .send-btn{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<div id="startup">
+  <div class="particle-field" id="particleField"></div>
+  <div class="data-stream" id="dataStream"></div>
+  <div class="yak-core"><div class="core-rotation" id="coreRotation"></div><div class="yak-symbol">🐂</div></div>
+  <h1 class="launch-title">牦牛AI</h1>
+  <div class="launch-subtitle">九班人自己的AI · 专为九班而生</div>
+  <div class="boot-log" id="bootLog"></div>
+  <div class="quantum-loader">
+    <div class="loader-text" id="loaderText">正在初始化…</div>
+    <div class="loader-bar"><div class="quantum-progress"></div></div>
+  </div>
+</div>
+
+<div id="shutdown">
+  <div class="shutdown-container"><div class="implosion-ring"></div><div class="particle-explosion" id="particleExplosion"></div></div>
+  <div class="goodbye-text">再见，九班同学！</div>
+</div>
+
+<div id="app">
+  <div class="app-header">
+    <span class="badge">九班</span>
+    <h1>牦牛AI · 九班人自己的AI</h1>
+    <span class="subtitle">八年级九班专属智能助手</span>
+  </div>
+  <div class="chat-container">
+    <div class="messages" id="messageContainer"></div>
+    <div class="input-container">
+      <div class="input-wrapper">
+        <input type="text" class="message-input" id="messageInput" placeholder="问点什么，或输入「生成图片: 描述」..." />
+        <button class="send-btn" id="sendButton">发送</button>
+      </div>
+    </div>
+    <div class="exit-section"><button class="exit-btn" id="exitButton">退出系统</button></div>
+  </div>
+  <div class="footer-support">技术支持：灿然科技<span>牦牛工作室 Maoniu studio</span> · 为九班同学量身定制</div>
+</div>
+
+<script>
+(function(){
+  const classmates = {
+    "李雅萱":["文静优雅","学习认真努力","字写得特别漂亮","乐于帮助同学","小组合作时特别积极","待人亲切友善","课堂笔记记得特别详细"],
+    "杨谌晨":["思维非常活跃","数学特别擅长","反应速度极快","课堂积极发言","运动细胞发达","解题思路新颖","乐于分享学习方法"],
+    "张谦":["谦虚有礼貌","做事稳重可靠","绘画天赋出众","集体荣誉感强","乐于分享知识","待人真诚友善","学习态度端正"],
+    "胡钉铫":["动手能力极强","技术宅属性","编程高手级别","逻辑思维严密","创新意识强烈","解决问题能力强","对科技充满热情"],
+    "谭佳豪":["乐观开朗活泼","体育健将水平","篮球打得超棒","团队协作极佳","幽默风趣可爱","乐于带动气氛","运动天赋出众"],
+    "叶灿鑫":["阳光帅气开朗","英语流利标准","口语表达能力好","多才多艺全面","组织能力突出","待人热情真诚","学习积极主动"],
+    "龙艺坤":["艺术细胞丰富","音乐天赋显著","唱歌特别好听","表演能力出众","创意十足有趣","审美眼光独特","文艺气质明显"],
+    "邓鑫宇":["踏实勤奋努力","物理特别擅长","实验细致认真","笔记整齐清晰","学习方法科学","做事有条不紊","学习效果显著"],
+    "饶均":["全面发展均衡","各科成绩优秀","做事有条有理","时间管理得当","目标明确清晰","学习效率很高","综合素质突出"],
+    "刘可馨":["温柔可爱善良","语文特别优秀","作文写得生动","阅读广泛深入","表达能力出色","待人亲切温暖","学习态度认真"],
+    "张鸿阳":["阳光向上积极","体育全能选手","班长气质明显","领导能力强悍","责任心非常重","组织能力出众","同学信任度高"],
+    "贾杍锜":["聪明伶俐机智","数学思维敏捷","解题速度飞快","逻辑清晰明了","分析能力强悍","学习效率极高","数学天赋显著"],
+    "王史颖":["历史知识丰富","记忆力超强","故事讲述生动","知识面极广","阅读量非常大","学习兴趣浓厚","人文素养深厚"],
+    "黄文洁":["文笔优美动人","作文出众精彩","阅读理解深刻","文学素养很高","表达细腻感人","语文功底扎实","写作能力突出"],
+    "王雨馨":["音乐才华出众","钢琴弹得优美","艺术感觉敏锐","审美能力强大","气质优雅大方","舞台表现力强","音乐理解深刻"],
+    "羊海荣":["地理知识渊博","地图记忆强大","空间思维优秀","方向感特别强","记忆方法独特","地理兴趣浓厚","学习效果显著"],
+    "邹博文":["博学多才全面","知识渊博广泛","阅读量极大","写作能力强大","文化底蕴深厚","思考问题深入","学习态度严谨"],
+    "刘墨翰":["书法特长突出","字写得工整美","耐心细致认真","传统文化热爱","专注力超强","艺术修养深厚","做事一丝不苟"],
+    "敬帮承":["乐于助人热心","团队合作极佳","责任心强烈","服务意识强大","人际关系良好","集体观念强","乐于奉献付出"],
+    "梁习念":["学习刻苦努力","记忆方法科学","复习系统完整","自律性极强","计划性强","学习效果明显","自我要求严格"],
+    "贺语涵":["语言表达能力好","演讲能力强悍","辩论赛常胜选手","思路清晰明了","反应速度迅速","逻辑思维严密","表达自信大方"],
+    "黄续然":["连续进步显著","学习态度端正","自我要求严格","不断超越自我","成长速度飞快","进步明显可见","学习动力充足"],
+    "敬浩宇":["志向远大宏伟","目标明确清晰","执行力强悍","领导潜力巨大","胸怀宽广开阔","规划能力强","未来可期可见"],
+    "许峻豪":["坚毅果敢勇猛","体育特长生水平","意志力超强","不服输精神佳","竞技心态良好","身体素质优秀","运动天赋显著"],
+    "邓宛心":["心灵手巧细致","手工制作精美","美术设计创意","创意独特新颖","审美能力强大","动手能力强","艺术感觉敏锐"],
+    "张睿姿":["聪明睿智机敏","思维敏捷迅速","学习成绩优秀","全面发展均衡","潜力巨大明显","学习能力强","综合素质高"],
+    "贾茹菲":["细腻温柔体贴","英语发音标准","语言感觉敏锐","文化交流能力强","国际视野开阔","学习态度认真","英语水平突出"],
+    "杨欣萍":["勤奋努力刻苦","化学特别擅长","实验操作规范","科学思维严密","严谨细致认真","学习态度端正","化学兴趣浓厚"],
+    "邓嘉兴":["阳光男孩开朗","数学竞赛选手","逻辑推理强大","解题思路新颖","思维独特创新","学习热情高涨","数学天赋出众"],
+    "童诗淇":["诗意女孩浪漫","语文特别优秀","诗歌创作优美","文艺青年气质","情感丰富细腻","文学素养深厚","创作能力突出"],
+    "贾锦琪":["全面发展均衡","多才多艺全面","学习效率极高","方法得当科学","综合素质强悍","能力全面突出","学习效果显著"],
+    "母珈仪":["端庄大方得体","历史知识丰富","传统文化了解深","礼仪得体规范","气质优雅出众","人文素养深厚","学习态度认真"],
+    "马欣怡":["开朗活泼可爱","英语口语流利","表演能力出众","舞台表现力强","自信大方得体","学习热情高涨","英语水平突出"],
+    "王兴澔":["体育健将水平","运动全能选手","身体素质优秀","团队合作极佳","竞技精神强大","运动天赋显著","体育特长突出"],
+    "范心怡":["心灵美丽善良","乐于助人热心","班级服务积极","人际关系和谐","善良真诚可爱","集体荣誉感强","乐于奉献付出"],
+    "周豪伟":["豪迈大气开朗","物理竞赛选手","实验能力强悍","科学探索精神","好奇心强烈","物理兴趣浓厚","学习热情高涨"],
+    "徐晟皓":["阳光帅气开朗","数学思维敏捷","编程能力强悍","技术创新意识","动手能力强","学习态度认真","科技兴趣浓厚"],
+    "李煜航":["文艺青年气质","音乐创作优美","吉他弹得动听","艺术表达力强","情感丰富细腻","音乐才华出众","创作能力突出"],
+    "刘新颜":["创新思维活跃","美术设计创意","创意独特新颖","审美能力强大","想象力丰富","艺术感觉敏锐","设计能力突出"],
+    "王雨欣":["勤奋好学努力","英语特别优秀","学习方法科学","笔记整理系统","效率极高","学习态度端正","英语水平突出"],
+    "蒲佳玲":["细致认真严谨","化学实验精通","观察能力强悍","科学态度严谨","责任心强烈","学习效果显著","化学兴趣浓厚"],
+    "卢绎臣":["思维缜密严谨","数学逻辑强大","推理能力优秀","分析问题深入","解决问题能力强","学习态度认真","数学天赋出众"],
+    "王俪瞳":["美丽大方优雅","语文素养很高","朗诵能力出众","文学鉴赏力强","表达优美动人","学习热情高涨","语文水平突出"],
+    "谢凤娟":["温柔善良体贴","生物兴趣浓厚","自然观察细致","科学探究精神","好奇心强烈","学习态度认真","生物兴趣浓厚"],
+    "李紫川":["文艺气质明显","绘画天赋出众","艺术感觉敏锐","审美能力强大","创意表达新颖","艺术才华突出","学习态度认真"],
+    "张梦妮":["梦想远大宏伟","英语演讲出色","国际视野开阔","文化交流能力强","自信开朗大方","英语水平突出","学习热情高涨"],
+    "巨妮蕊":["认真细致严谨","数学基础扎实","解题规范标准","学习态度端正","进步明显可见","学习效果显著","数学兴趣浓厚"],
+    "吴鑫桐":["音乐才华出众","钢琴弹得优美","音乐理解深刻","艺术表现力强","舞台经验丰富","音乐天赋显著","学习态度认真"],
+    "康芮溪":["文静内秀优雅","语文功底扎实","阅读能力强悍","文学理解深刻","写作有深度","学习态度认真","语文水平突出"],
+    "汪馨语":["语言优美动人","英语表达流利","翻译能力强悍","跨文化理解深","沟通能力强","英语水平突出","学习热情高涨"],
+    "吴峻熙":["阳光男孩开朗","体育全能选手","运动天赋出众","团队协作极佳","领导能力初显","体育特长突出","学习态度认真"],
+    "王政":["政治敏感敏锐","时事关注很多","分析能力强悍","逻辑思维严密","表达能力强","政治兴趣浓厚","学习态度认真"],
+    "叶语晨":["语言天赋出众","多语学习优秀","语言感觉敏锐","文化交流能力强","国际视野开阔","语言天赋显著","学习热情高涨"],
+    "张洋霆（牦牛本人）":["AI创造者天才","技术大神级别","编程高手水平","创新思维强大","班级技术担当","乐于助人热心","幽默风趣可爱","同学的好伙伴"],
+    "刘思博":["思维广阔开阔","知识面宽广泛","阅读量极大","思考深入深刻","见解独到新颖","学习态度认真","综合素质突出"],
+    "杜昊泽":["体育健将水平","篮球高手级别","团队合作极佳","竞技精神强大","身体素质优秀","体育特长突出","学习态度认真"],
+    "李佳欢":["欢乐源泉开心","幽默风趣可爱","班级开心果","人际关系极佳","乐观积极向上","气氛带动者","学习态度认真"],
+    "庞钰萱":["多才多艺全面","舞蹈特长突出","艺术感觉敏锐","表演能力出众","舞台经验丰富","艺术才华显著","学习态度认真"],
+    "刘露":["清新自然可爱","英语口语流利","发音标准规范","语言学习能力强","交流顺畅自然","英语水平突出","学习态度认真"],
+    "李晨涵":["文静好学努力","数学逻辑严密","解题思路清晰","学习效率很高","成绩稳定优秀","学习态度认真","数学兴趣浓厚"],
+    "贾雨琪":["雨露均沾均衡","各科均衡发展","全面发展优秀","综合素质很高","潜力巨大明显","学习态度认真","能力全面突出"],
+    "马浩洋":["浩瀚如海渊博","知识丰富广泛","阅读广泛深入","思考深入深刻","见解独特新颖","学习态度认真","综合素质突出"]
+  };
+
+  const teachers = {
+    '王贵强':['数学老师','班主任','教学严谨认真','关心每一个学生','经验丰富','严格要求','备课充分'],
+    '吴欣然':['语文老师','文采飞扬','讲课生动有趣','温柔有耐心','博学多才','善于启发','批改作业认真'],
+    '魏彤':['英语老师','口语流利','教学方法新颖','课堂互动多','活泼开朗','善于鼓励','教学热情高'],
+    '何军':['体育老师','充满活力','运动技能全面','组织能力强','严格要求','安全第一','团队精神好'],
+    '景春秀':['道法老师','知识渊博','理论联系实际','讲课深入浅出','思维严谨','关注时事','引导思考好'],
+    '单义林':['历史老师','故事讲得好','知识面广','引人入胜','幽默风趣','分析透彻','记忆方法多'],
+    '徐静':['地理老师','地图分析强','讲课清晰明了','注重实践','耐心细致','联系生活','教学方法好'],
+    '邓心柔':['生物老师','实验操作规范','讲解细致','科学态度严谨','和蔼可亲','热爱自然','观察力强'],
+    '凡淼':['信息技术老师','技术能力强','思维活跃','创新意识强','与时俱进','实践指导好','耐心解答'],
+    '王宇':['物理老师','实验丰富有趣','逻辑清晰','注重思维训练','严谨认真','启发思考','联系实际好'],
+    '申亚兰':['化学老师','讲解清晰','实验规范','耐心细致','善于启发','联系生活','课堂气氛好']
+  };
+
+  const API_KEY = 'sk-Yk0gwDc3Wy86gtcMpH1pdCExAJJQ9hQJSjBdJujqz1K7dq53';
+  const API_URL = 'https://apihub.agnes-ai.com/v1/chat/completions';
+  const API_MODEL = 'agnes-3.0-flash';
+
+  const SYSTEM_PROMPT = `你是「牦牛AI」，八年级九班（62人）的专属智能助手。你认识九班全体同学和老师，回答要简洁、友好、准确，像班里一个靠谱又爱开玩笑的同学。
+
+九班老师：
+班主任兼数学老师：王贵强
+语文老师：吴欣然
+英语老师：魏彤
+体育老师：何军
+道法老师：景春秀
+历史老师：单义林
+地理老师：徐静
+生物老师：邓心柔
+信息技术老师：凡淼
+物理老师：王宇
+化学老师：申亚兰
+
+九班同学（62人）：
+${Object.keys(classmates).map(n=>n.replace('（牦牛本人）','')).join('、')}
+
+规则：
+- 提到同学或老师时，用亲切、正面的语气描述，不排名、不比较、不编造隐私。
+- 不确定的信息就说“这个我不太确定”，不要硬编。
+- 回答一般 2～5 句话，口语化，可以多用 emoji（🐂✨👍🔥💡🎉😄），但每段不超过 4 个。
+- 要记住用户在本轮对话里前面说过的话，回答时自然引用。`;
+
+  class SmartResponseSystem {
+    constructor(){
+      this.history=[];
+      this.maxHistory=20;
+      this.nicknameMap=this.buildNicknameMap();
+      this.searchCache={};
+    }
+    buildNicknameMap(){
+      const map={};
+      for(const t in teachers){
+        map[t]={type:'teacher',fullName:t};
+        if(t.length>=2){const l2=t.slice(-2);if(!map[l2]||map[l2].type!=='teacher')map[l2]={type:'teacher',fullName:t};}
+        if(t.length>=1){const l1=t.slice(-1);if(!map[l1]||map[l1].type!=='teacher')map[l1]={type:'teacher',fullName:t};}
+        if(t.length>=2){const f2=t.slice(0,2);if(!map[f2]||map[f2].type!=='teacher')map[f2]={type:'teacher',fullName:t};}
+      }
+      map['数学老师']={type:'teacher',fullName:'王贵强'};
+      map['语文老师']={type:'teacher',fullName:'吴欣然'};
+      map['英语老师']={type:'teacher',fullName:'魏彤'};
+      map['体育老师']={type:'teacher',fullName:'何军'};
+      map['道法老师']={type:'teacher',fullName:'景春秀'};
+      map['政治老师']={type:'teacher',fullName:'景春秀'};
+      map['历史老师']={type:'teacher',fullName:'单义林'};
+      map['地理老师']={type:'teacher',fullName:'徐静'};
+      map['生物老师']={type:'teacher',fullName:'邓心柔'};
+      map['信息技术老师']={type:'teacher',fullName:'凡淼'};
+      map['物理老师']={type:'teacher',fullName:'王宇'};
+      map['化学老师']={type:'teacher',fullName:'申亚兰'};
+      map['班主任']={type:'teacher',fullName:'王贵强'};
+      for(const fullName in classmates){
+        const name=fullName.replace('（牦牛本人）','');
+        if(!map[name]||map[name].type!=='teacher')map[name]={type:'student',fullName};
+        if(name.length>=2){const l2=name.slice(-2);if(!map[l2]||map[l2].type!=='teacher')map[l2]={type:'student',fullName};}
+        if(name.length>=1){const l1=name.slice(-1);if(!map[l1]||map[l1].type!=='teacher')map[l1]={type:'student',fullName};}
+        if(name.length>=2){const f2=name.slice(0,2);if(!map[f2]||map[f2].type!=='teacher')map[f2]={type:'student',fullName};}
+      }
+      return map;
+    }
+    analyze(message){
+      const lower=message.toLowerCase();
+      return {
+        isCalculation:this.isMathCalculation(message),
+        containsName:this.findNameInMessage(lower),
+        isGreeting:this.isGreeting(lower),
+        isWho:this.isWhoQuestion(lower),
+        isImageGeneration:this.isImageGenerationRequest(message),
+        originalMessage:message
+      };
+    }
+    isImageGenerationRequest(message){
+      const ps=[/^生成图片[:：]\s*(.+)/i,/^\/image\s+(.+)/i,/^画一张[:：]\s*(.+)/i];
+      for(const p of ps){const m=message.match(p);if(m&&m[1]?.trim())return{isImage:true,prompt:m[1].trim()};}
+      return{isImage:false};
+    }
+    findNameInMessage(message){
+      const keys=Object.keys(this.nicknameMap).sort((a,b)=>b.length-a.length);
+      for(const n of keys){
+        if(n.length<=1)continue;
+        const ln=n.toLowerCase();
+        const re=new RegExp(`(^|[^\\u4e00-\\u9fa5])${ln}([^\\u4e00-\\u9fa5]|$)`,'i');
+        if(re.test(message)){const info=this.nicknameMap[n];return{found:true,nickname:n,fullName:info.fullName,type:info.type};}
+      }
+      return{found:false};
+    }
+    isMathCalculation(message){
+      const hasN=/\d/.test(message),hasO=/[+\-*/%^=]/.test(message);
+      if(hasN&&(hasO||message.includes('等于')||message.includes('='))){
+        try{
+          let expr=message.replace(/[^0-9+\-*/%^.()\s]/g,'').replace(/×/g,'*').replace(/÷/g,'/');
+          if(expr.length>0&&expr.length<50){
+            const result=Function(`"use strict"; return (${expr})`)();
+            if(!isNaN(result)&&isFinite(result))return{isMath:true,expression:expr,result};
+          }
+        }catch(e){}
+      }
+      return{isMath:false};
+    }
+    isGreeting(m){return['你好','hi','hello','嗨','在吗','您好','哈喽','嘿'].some(g=>m.includes(g));}
+    isWhoQuestion(m){return['你谁','你是谁','who are you','你是哪个','你是什么'].some(p=>m.includes(p));}
+
+    async generateResponse(analysis){
+      let response='';
+      if(analysis.isCalculation.isMath)response=this.generateMathResponse(analysis.isCalculation);
+      else if(analysis.containsName.found)response=this.generateNameResponse(analysis.containsName);
+      else if(analysis.isGreeting)response=this.generateGreetingResponse();
+      else if(analysis.isWho)response=this.generateWhoResponse();
+      else{
+        this.showStatus('牦牛AI 正在思考…');
+        response=await this.getSearchAnswer(analysis.originalMessage);
+        this.hideStatus();
+      }
+      this.recordResponse(response);
+      return response;
+    }
+    generateMathResponse(c){
+      const l=[`计算结果是：${c.result} 🧮`,`我算了一下，${c.expression} = ${c.result} ✨`,`答案是 ${c.result} 👍`,`经过计算，结果是 ${c.result} ✅`,`让我算算… 嗯，等于 ${c.result} 💡`];
+      return l[Math.floor(Math.random()*l.length)];
+    }
+    generateNameResponse(info){return info.type==='teacher'?this.generateTeacherResponse(info):this.generateStudentResponse(info);}
+    generateStudentResponse(info){
+      const full=info.fullName,display=full.replace('（牦牛本人）',''),descs=classmates[full];
+      if(!descs)return`${display}是我们九班的同学，很优秀！✨`;
+      const count=Math.floor(Math.random()*2)+2;
+      const picked=[...descs].sort(()=>0.5-Math.random()).slice(0,count);
+      let r=`${display}同学`+(picked.length===1?picked[0]+'。':picked.slice(0,-1).join('，')+'，还有'+picked[picked.length-1]+'。');
+      const c=[' 在我们九班，这样的同学很多，大家互相学习！👍',' 这就是九班同学的优秀品质！🌟',' 班级里有这样的同学，氛围特别好！😄',' 九班正是因为有了大家才如此精彩！🎉',' 每个同学都有自己独特的闪光点！✨'];
+      if(Math.random()>0.3)r+=c[Math.floor(Math.random()*c.length)];
+      return r;
+    }
+    generateTeacherResponse(info){
+      const full=info.fullName,descs=teachers[full];
+      if(!descs)return`${full}老师教得很好！👍`;
+      const rd=descs[Math.floor(Math.random()*descs.length)];
+      let r=`${full}老师${rd}。`;
+      if(Math.random()>0.4){
+        const c=[' 在老师的教导下，我们班进步很大！🌟',' 老师对我们班特别关心！😊',' 我们班同学都很喜欢这位老师！👍',' 老师的教学方法很适合我们班！✨',' 在九班，老师的课特别受欢迎！🎉'];
+        r+=c[Math.floor(Math.random()*c.length)];
+      }
+      return r;
+    }
+    generateGreetingResponse(){
+      const g=['你好呀！我是牦牛AI，九班专属的智能助手！🐂','嘿！很高兴见到你，我是专为九班同学设计的牦牛AI！✨','欢迎来到牦牛AI！我是你的AI伙伴，随时为你服务！👍','你好！牦牛AI在此，有什么需要帮忙的吗？😄','哈喽！我是九班特制的牦牛AI，很高兴认识你！🎉','你好！欢迎使用牦牛AI，我是你的智能助手！💡','嗨！牦牛AI为你服务，九班同学的好伙伴！🔥','你好！我是专属于八年级九班的牦牛AI！🐂'];
+      return g[Math.floor(Math.random()*g.length)];
+    }
+    generateWhoResponse(){
+      const r=['我是牦牛AI，专属于八年级九班的智能助手！🐂','我是九班人自己的AI，专门为九班同学设计的智能助手！✨','你好！我是牦牛AI，八年级九班的专属智能助手！👍','我是牦牛AI，专门为九班62位同学服务的智能助手！💡','我是你们的牦牛AI朋友，专为九班设计的智能助手！🎉','我是牦牛AI，九班的专属助手，随时准备为你提供帮助！🔥','我是牦牛AI，由张洋霆同学创造的九班专属AI！😄','我是牦牛AI，专为九班同学打造的智能助手！🌟'];
+      return r[Math.floor(Math.random()*r.length)];
+    }
+    recordResponse(r){this.history.push({role:'assistant',response:r,ts:Date.now()});if(this.history.length>this.maxHistory)this.history.shift();}
+
+    async getSearchAnswer(question){
+      try{
+        const key=question.toLowerCase();
+        if(this.searchCache[key])return this.searchCache[key];
+
+        const historyMessages=this.history.slice(-10).map(item=>({role:item.role,content:item.response}));
+
+        const res=await fetch(API_URL,{
+          method:'POST',
+          headers:{'Content-Type':'application/json','Authorization':'Bearer '+API_KEY},
+          body:JSON.stringify({
+            model:API_MODEL,
+            messages:[
+              {role:'system',content:SYSTEM_PROMPT},
+              ...historyMessages,
+              {role:'user',content:question}
+            ],
+            temperature:0.7,
+            max_tokens:800
+          })
+        });
+
+        if(!res.ok){const t=await res.text().catch(()=> '');throw new Error('HTTP '+res.status+' '+t.slice(0,120));}
+        const data=await res.json();
+        const answer=data?.choices?.[0]?.message?.content;
+        if(!answer)throw new Error('空回复');
+
+        this.history.push({role:'user',response:question,ts:Date.now()});
+        this.history.push({role:'assistant',response:answer,ts:Date.now()});
+        if(this.history.length>this.maxHistory)this.history=this.history.slice(-this.maxHistory);
+
+        this.searchCache[key]=answer;
+        if(Object.keys(this.searchCache).length>50)delete this.searchCache[Object.keys(this.searchCache)[0]];
+        return answer;
+      }catch(e){
+        return this.getSmartAnswer(question)+'\n\n（AI 接口暂时不可用：'+e.message+'）';
+      }
+    }
+    getSmartAnswer(question){
+      const q=question.toLowerCase(),now=new Date();
+      if(q.includes('时间')||q.includes('现在几点'))return`现在时间：${now.toLocaleString('zh-CN')} 🕐`;
+      if(q.includes('日期')||q.includes('今天几号'))return`今天是：${now.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'})} 📅`;
+      if(q.includes('天气'))return'关于天气信息，建议查看手机天气应用或访问中国天气网获取实时预报。🌤️';
+      if(q.includes('新闻')||q.includes('热点'))return'获取最新新闻，建议访问人民日报官网、央视新闻客户端或新华社官方网站等权威媒体。📰';
+      if(q.includes('学习')||q.includes('作业'))return'学习建议：认真听讲、及时复习、多问多练。有具体问题可以咨询相关科目的老师。📚';
+      const a=[`关于"${question}"，我暂时没有拿到可靠答案。你可以换个问法，或者问我九班同学、老师的情况。🤔`,`这个问题我没查到。不过关于九班的人和事，我比较熟，你可以直接问我。😄`,`我还没学会这个问题。试试问我数学计算，或者直接输入「生成图片: 描述」让我画图。🎨`];
+      return a[Math.floor(Math.random()*a.length)];
+    }
+    showStatus(text){
+      const c=document.getElementById('messageContainer');
+      const d=document.createElement('div');
+      d.className='message ai';d.id='statusMessage';
+      d.innerHTML=`<div class="message-content"><div class="searching-status"><div class="searching-dot"></div><div class="searching-dot"></div><div class="searching-dot"></div> ${text}</div></div>`;
+      c.appendChild(d);c.scrollTop=c.scrollHeight;
+    }
+    hideStatus(){const e=document.getElementById('statusMessage');if(e)e.remove();}
+  }
+
+  const smartAI=new SmartResponseSystem();
+
+  function create3DParticleField(){
+    const f=document.getElementById('particleField');
+    for(let i=0;i<60;i++){const p=document.createElement('div');p.className='particle-3d';p.style.left=Math.random()*100+'%';p.style.top=Math.random()*100+'%';p.style.animationDelay=(Math.random()*14)+'s';f.appendChild(p);}
+  }
+  function createDataStream(){
+    const s=document.getElementById('dataStream');
+    for(let i=0;i<10;i++){const l=document.createElement('div');l.className='stream-line';l.style.top=Math.random()*100+'%';l.style.animationDelay=(Math.random()*10)+'s';s.appendChild(l);}
+  }
+  function createCoreParticles(){
+    const c=document.getElementById('coreRotation');
+    for(let i=0;i<8;i++){const p=document.createElement('div');p.className='core-particle';const a=(i*45)*Math.PI/180;p.style.left=`calc(50% + ${56*Math.cos(a)}px)`;p.style.top=`calc(50% + ${56*Math.sin(a)}px)`;c.appendChild(p);}
+  }
+  function createClassMatrix(){}
+  function createExplosionParticles(){}
+  function bootLogAnimation(){
+    const log=document.getElementById('bootLog');
+    const lines=['加载班级数据…','加载老师名单…','连接模型接口…','初始化会话记忆…','准备就绪'];
+    let i=0;
+    const timer=setInterval(()=>{
+      if(i>=lines.length){clearInterval(timer);return;}
+      const d=document.createElement('div');
+      d.className='boot-line';
+      d.innerHTML=`<b>OK</b> ${lines[i]}`;
+      log.appendChild(d);
+      log.scrollTop=log.scrollHeight;
+      i++;
+    },520);
+  }
+
+  function addMessage(sender,content){
+    const c=document.getElementById('messageContainer');
+    const d=document.createElement('div');
+    d.className=`message ${sender}`;
+    d.innerHTML=`<div class="message-content">${content}</div>`;
+    c.appendChild(d);c.scrollTop=c.scrollHeight;
+    if(sender==='ai'){
+      setTimeout(()=>{
+        const text=d.querySelector('.message-content');
+        if(!text)return;
+        const original=text.textContent;
+        text.innerHTML='';
+        const span=document.createElement('span');span.className='typing-container';text.appendChild(span);
+        let i=0;
+        (function type(){
+          if(i<original.length){span.innerHTML=original.slice(0,i+1)+'<span class="typing-cursor"></span>';i++;setTimeout(type,16+Math.random()*8);}
+          else{span.innerHTML=original;}
+        })();
+      },40);
+    }
+    return d;
+  }
+
+  function showThinking(){
+    const c=document.getElementById('messageContainer');
+    const d=document.createElement('div');
+    d.className='message ai';d.id='thinkingMessage';
+    d.innerHTML=`<div class="message-content"><div class="thinking-animation"><div class="thinking-dot"></div><div class="thinking-dot"></div><div class="thinking-dot"></div></div></div>`;
+    c.appendChild(d);c.scrollTop=c.scrollHeight;
+  }
+  function hideThinking(){const d=document.getElementById('thinkingMessage');if(d)d.remove();}
+
+  function generateImageUrl(prompt){return`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=512&height=512&nologo=true`;}
+  function openImagePreview(src){
+    const o=document.createElement('div');o.className='image-preview-overlay';
+    o.innerHTML=`<img src="${src}" alt="预览" />`;
+    o.addEventListener('click',()=>o.remove());
+    document.body.appendChild(o);
+  }
+  async function saveImage(src,prompt){
+    try{
+      const img=new Image();img.crossOrigin='anonymous';img.src=src;
+      await new Promise((r,j)=>{img.onload=r;img.onerror=j;});
+      const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;
+      cv.getContext('2d').drawImage(img,0,0);
+      cv.toBlob(blob=>{
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement('a');a.href=url;a.download=`牦牛AI_${prompt.slice(0,20)}.png`;
+        document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+      },'image/png');
+    }catch(e){alert('保存失败，请右键图片另存为。');}
+  }
+  async function displayGeneratedImage(prompt){
+    const c=document.getElementById('messageContainer');
+    const d=document.createElement('div');d.className='message ai image-message';
+    d.innerHTML=`<div><strong>正在生成图片…</strong></div><div class="image-loading" style="display:flex;align-items:center;gap:10px;padding:10px 0;"><div class="thinking-dot"></div><div class="thinking-dot"></div><div class="thinking-dot"></div><span>AI 正在创作“${prompt}”</span></div>`;
+    c.appendChild(d);c.scrollTop=c.scrollHeight;
+    const img=new Image();img.crossOrigin='anonymous';img.src=generateImageUrl(prompt);img.alt=prompt;
+    img.onload=()=>{
+      d.innerHTML=`<div><strong>生成结果：</strong>${prompt}</div><img src="${img.src}" alt="${prompt}" style="max-width:100%;border-radius:10px;margin-top:10px;cursor:pointer;" /><div class="image-actions"><button class="image-btn preview-btn">放大预览</button><button class="image-btn save-btn">保存到相册</button></div><div class="attribution">由牦牛AI生成</div>`;
+      d.querySelector('img').addEventListener('click',()=>openImagePreview(img.src));
+      d.querySelector('.preview-btn').addEventListener('click',()=>openImagePreview(img.src));
+      d.querySelector('.save-btn').addEventListener('click',()=>saveImage(img.src,prompt));
+      c.scrollTop=c.scrollHeight;
+    };
+    img.onerror=()=>{
+      d.innerHTML=`<div><strong>图片生成失败</strong></div><div>描述：${prompt}</div><div style="color:var(--dim);">请稍后重试，或尝试更简洁的描述词。</div>`;
+      c.scrollTop=c.scrollHeight;
+    };
+  }
+
+  async function sendMessage(){
+    const input=document.getElementById('messageInput');
+    const msg=input.value.trim();if(!msg)return;
+    addMessage('user',msg);input.value='';
+    const analysis=smartAI.analyze(msg);
+    if(analysis.isImageGeneration.isImage){
+      showThinking();await new Promise(r=>setTimeout(r,400));hideThinking();
+      displayGeneratedImage(analysis.isImageGeneration.prompt);return;
+    }
+    showThinking();await new Promise(r=>setTimeout(r,300));hideThinking();
+    const response=await smartAI.generateResponse(analysis);
+    addMessage('ai',response);
+  }
+
+  function showShutdown(){
+    if(!confirm('确定要退出牦牛AI系统吗？'))return;
+    const s=document.getElementById('shutdown');s.style.display='flex';
+    setTimeout(()=>{alert('感谢使用牦牛AI！期待下次再见，九班同学！');window.close();},1600);
+  }
+
+  document.addEventListener('DOMContentLoaded',function(){
+    create3DParticleField();createDataStream();createCoreParticles();bootLogAnimation();
+    document.getElementById('sendButton').addEventListener('click',sendMessage);
+    document.getElementById('exitButton').addEventListener('click',showShutdown);
+    document.getElementById('messageInput').addEventListener('keypress',e=>{if(e.key==='Enter')sendMessage();});
+    setTimeout(()=>{
+      const startup=document.getElementById('startup'),app=document.getElementById('app');
+      const bar=document.querySelector('.quantum-progress');if(bar)bar.style.width='100%';
+      setTimeout(()=>{
+        startup.style.opacity='0';
+        setTimeout(()=>{
+          startup.style.display='none';app.style.display='flex';
+          setTimeout(()=>addMessage('ai','你好！我是牦牛AI，专属于八年级九班同学的智能助手！我们班有62位同学，在王贵强老师带领下，学习氛围特别浓厚。有什么问题尽管问我！🐂'),80);
+        },500);
+      },3000);
+    },600);
+  });
+})();
+</script>
+</body>
+</html>
