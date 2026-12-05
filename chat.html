@@ -34,7 +34,6 @@
   .boot-log::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 60%,var(--panel) 100%);}
   .boot-line{white-space:pre-wrap;animation:pop .3s ease-out;}
   .boot-line b{color:var(--accent);font-weight:600;}
-  .boot-line .dot{color:#3fbf7f;}
   .quantum-loader{width:min(520px,86vw);margin-top:20px;}
   .loader-text{font-size:12px;color:var(--dim);margin-bottom:8px;}
   .quantum-progress{height:3px;width:0%;background:var(--accent);animation:fill 3.2s ease forwards;}
@@ -47,14 +46,17 @@
   /* ---------- 主界面 ---------- */
   #app{display:none;flex:1;flex-direction:column;min-height:0;}
   .app-header{
-    flex-shrink:0;padding:14px 20px;display:flex;align-items:center;gap:12px;
+    flex-shrink:0;padding:12px 20px;display:flex;align-items:center;gap:10px;
     border-bottom:1px solid var(--line);background:var(--panel);
   }
   .app-header .badge{padding:2px 8px;font-size:11px;border-radius:6px;color:var(--accent);border:1px solid var(--accent);line-height:1.6;}
   .app-header h1{font-size:15px;font-weight:600;letter-spacing:.5px;}
-  .app-header .subtitle{font-size:12px;color:var(--dim);margin-left:auto;}
+  
+  .header-menu{margin-left:auto;display:flex;gap:8px;}
+  .header-btn{padding:4px 10px;font-size:12px;color:var(--dim);background:transparent;border:1px solid var(--line);border-radius:6px;cursor:pointer;transition:.2s;}
+  .header-btn:hover{color:var(--text);border-color:var(--dim);}
 
-  .chat-container{flex:1;min-height:0;width:100%;max-width:820px;margin:0 auto;padding:16px 14px 80px;display:flex;flex-direction:column;}
+  .chat-container{flex:1;min-height:0;width:100%;max-width:820px;margin:0 auto;padding:16px 14px 10px;display:flex;flex-direction:column;}
   .messages{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:4px 2px 8px;}
   .messages::-webkit-scrollbar{width:6px;}
   .messages::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px;}
@@ -64,22 +66,34 @@
   .message.user{align-self:flex-end;background:var(--user);color:#fff;border-top-right-radius:4px;}
   .message.system{align-self:center;max-width:70%;text-align:center;font-size:12px;color:var(--dim);background:transparent;border:1px dashed var(--line);border-radius:9px;padding:6px 12px;}
 
-  .input-container{flex-shrink:0;margin-top:12px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);}
-  .input-wrapper{display:flex;gap:10px;align-items:center;}
-  .message-input{flex:1;padding:10px 13px;font-size:14.5px;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:9px;outline:none;font-family:inherit;transition:.2s;}
-  .message-input::placeholder{color:#6f7b8b;}
+  /* ---------- 底部输入区 & 页脚，修复手机端排版 ---------- */
+  .bottom-area {
+    flex-shrink:0; width:100%; max-width:820px; margin:0 auto; 
+    padding:10px 14px 12px; border-top:1px solid var(--line);
+    background:var(--bg);
+  }
+  .input-container{padding:0;display:flex;gap:8px;align-items:flex-end;}
+  .message-input{
+    flex:1;padding:12px 14px;font-size:15px;color:var(--text);
+    background:var(--panel-2);border:1px solid var(--line);border-radius:12px;
+    outline:none;font-family:inherit;transition:.2s;resize:none;line-height:1.5;
+  }
   .message-input:focus{border-color:var(--accent);}
-  .send-btn{padding:10px 20px;font-size:14px;font-weight:600;color:#fff;background:var(--user);border:none;border-radius:9px;cursor:pointer;font-family:inherit;transition:.2s;}
+  .send-btn{
+    padding:0 18px;height:44px;font-size:14px;font-weight:600;color:#fff;
+    background:var(--user);border:none;border-radius:10px;cursor:pointer;
+    font-family:inherit;transition:.2s;flex-shrink:0;
+  }
   .send-btn:hover{filter:brightness(1.1);}
   .send-btn:disabled{opacity:.5;cursor:not-allowed;}
 
-  .exit-section{flex-shrink:0;display:flex;justify-content:center;margin-top:10px;}
-  .exit-btn{padding:8px 18px;font-size:12.5px;color:var(--dim);background:transparent;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-family:inherit;transition:.2s;}
-  .exit-btn:hover{color:var(--text);border-color:var(--dim);}
-
-  .footer-support{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:6px 14px;text-align:center;font-size:11px;color:var(--dim);background:var(--panel);border-top:1px solid var(--line);}
+  .footer-support{
+    margin-top:12px;text-align:center;font-size:11px;color:var(--dim);
+    display:flex;justify-content:center;align-items:center;gap:6px;
+  }
   .footer-support span{color:var(--accent);font-weight:600;}
 
+  /* 状态 */
   .thinking-animation{display:flex;gap:6px;padding:4px 0;}
   .thinking-dot{width:6px;height:6px;border-radius:50%;background:var(--dim);animation:blink 1.2s ease-in-out infinite;}
   .thinking-dot:nth-child(2){animation-delay:.15s;}
@@ -89,6 +103,7 @@
   .typing-container{position:relative;}
   .typing-cursor{display:inline-block;width:2px;height:1.05em;margin-left:2px;background:var(--accent);vertical-align:middle;animation:caret 1s step-end infinite;}
 
+  /* 图片 */
   .image-message img{max-width:100%;margin-top:10px;display:block;cursor:pointer;border-radius:10px;border:1px solid var(--line);}
   .image-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
   .image-btn{padding:6px 12px;font-size:12.5px;font-family:inherit;cursor:pointer;color:var(--accent);background:transparent;border:1px solid var(--line);border-radius:8px;transition:.2s;}
@@ -107,10 +122,9 @@
     .launch-subtitle{font-size:12.5px;}
     .app-header h1{font-size:13.5px;}
     .app-header .subtitle{display:none;}
-    .chat-container{padding:12px 10px 76px;}
+    .chat-container{padding:12px 10px 4px;}
+    .bottom-area{padding:8px 10px 10px;}
     .message{max-width:88%;font-size:14px;}
-    .input-wrapper{flex-direction:column;align-items:stretch;}
-    .send-btn{width:100%;}
   }
 </style>
 </head>
@@ -138,23 +152,37 @@
   <div class="app-header">
     <span class="badge">九班</span>
     <h1>牦牛AI · 九班人自己的AI</h1>
-    <span class="subtitle">八年级九班专属智能助手</span>
+    <div class="header-menu">
+      <button class="header-btn" id="exitButton">退出</button>
+    </div>
   </div>
+  
   <div class="chat-container">
     <div class="messages" id="messageContainer"></div>
-    <div class="input-container">
-      <div class="input-wrapper">
-        <input type="text" class="message-input" id="messageInput" placeholder="问点什么，或输入「生成图片: 描述」..." />
-        <button class="send-btn" id="sendButton">发送</button>
-      </div>
-    </div>
-    <div class="exit-section"><button class="exit-btn" id="exitButton">退出系统</button></div>
   </div>
-  <div class="footer-support">技术支持：灿然科技<span>牦牛工作室 Maoniu studio</span> · 为九班同学量身定制</div>
+
+  <div class="bottom-area">
+    <div class="input-container">
+      <input type="text" class="message-input" id="messageInput" placeholder="问点什么，或输入「生成图片: 描述」..." />
+      <button class="send-btn" id="sendButton">发送</button>
+    </div>
+    <div class="footer-support">
+      技术支持：灿然科技 <span>牦牛工作室 Maoniu studio</span> · 为九班同学量身定制
+    </div>
+  </div>
 </div>
 
 <script>
 (function(){
+  // ---------------- 配置 ----------------
+  const API_KEY = 'sk-Yk0gwDc3Wy86gtcMpH1pdCExAJJQ9hQJSjBdJujqz1K7dq53';
+  const API_URL = 'https://apihub.agnes-ai.com/v1/chat/completions';
+  const API_MODEL = 'agnes-3.0-flash';
+
+  // 图片接口
+  const IMAGE_URL = 'https://apihub.agnes-ai.com/v1/images/generations';
+  const IMAGE_MODEL = 'agnes-image-2.5-flash';
+
   const classmates = {
     "李雅萱":["文静优雅","学习认真努力","字写得特别漂亮","乐于帮助同学","小组合作时特别积极","待人亲切友善","课堂笔记记得特别详细"],
     "杨谌晨":["思维非常活跃","数学特别擅长","反应速度极快","课堂积极发言","运动细胞发达","解题思路新颖","乐于分享学习方法"],
@@ -233,10 +261,6 @@
     '王宇':['物理老师','实验丰富有趣','逻辑清晰','注重思维训练','严谨认真','启发思考','联系实际好'],
     '申亚兰':['化学老师','讲解清晰','实验规范','耐心细致','善于启发','联系生活','课堂气氛好']
   };
-
-  const API_KEY = 'sk-Yk0gwDc3Wy86gtcMpH1pdCExAJJQ9hQJSjBdJujqz1K7dq53';
-  const API_URL = 'https://apihub.agnes-ai.com/v1/chat/completions';
-  const API_MODEL = 'agnes-3.0-flash';
 
   const SYSTEM_PROMPT = `你是「牦牛AI」，八年级九班（62人）的专属智能助手。你认识九班全体同学和老师，回答要简洁、友好、准确，像班里一个靠谱又爱开玩笑的同学。
 
@@ -451,20 +475,6 @@ ${Object.keys(classmates).map(n=>n.replace('（牦牛本人）','')).join('、')
 
   const smartAI=new SmartResponseSystem();
 
-  function create3DParticleField(){
-    const f=document.getElementById('particleField');
-    for(let i=0;i<60;i++){const p=document.createElement('div');p.className='particle-3d';p.style.left=Math.random()*100+'%';p.style.top=Math.random()*100+'%';p.style.animationDelay=(Math.random()*14)+'s';f.appendChild(p);}
-  }
-  function createDataStream(){
-    const s=document.getElementById('dataStream');
-    for(let i=0;i<10;i++){const l=document.createElement('div');l.className='stream-line';l.style.top=Math.random()*100+'%';l.style.animationDelay=(Math.random()*10)+'s';s.appendChild(l);}
-  }
-  function createCoreParticles(){
-    const c=document.getElementById('coreRotation');
-    for(let i=0;i<8;i++){const p=document.createElement('div');p.className='core-particle';const a=(i*45)*Math.PI/180;p.style.left=`calc(50% + ${56*Math.cos(a)}px)`;p.style.top=`calc(50% + ${56*Math.sin(a)}px)`;c.appendChild(p);}
-  }
-  function createClassMatrix(){}
-  function createExplosionParticles(){}
   function bootLogAnimation(){
     const log=document.getElementById('bootLog');
     const lines=['加载班级数据…','加载老师名单…','连接模型接口…','初始化会话记忆…','准备就绪'];
@@ -512,43 +522,43 @@ ${Object.keys(classmates).map(n=>n.replace('（牦牛本人）','')).join('、')
   }
   function hideThinking(){const d=document.getElementById('thinkingMessage');if(d)d.remove();}
 
-  function generateImageUrl(prompt){return`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=512&height=512&nologo=true`;}
-  function openImagePreview(src){
-    const o=document.createElement('div');o.className='image-preview-overlay';
-    o.innerHTML=`<img src="${src}" alt="预览" />`;
-    o.addEventListener('click',()=>o.remove());
-    document.body.appendChild(o);
-  }
-  async function saveImage(src,prompt){
-    try{
-      const img=new Image();img.crossOrigin='anonymous';img.src=src;
-      await new Promise((r,j)=>{img.onload=r;img.onerror=j;});
-      const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;
-      cv.getContext('2d').drawImage(img,0,0);
-      cv.toBlob(blob=>{
-        const url=URL.createObjectURL(blob);
-        const a=document.createElement('a');a.href=url;a.download=`牦牛AI_${prompt.slice(0,20)}.png`;
-        document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-      },'image/png');
-    }catch(e){alert('保存失败，请右键图片另存为。');}
-  }
+  // 使用 Agnes 生成图片
   async function displayGeneratedImage(prompt){
     const c=document.getElementById('messageContainer');
     const d=document.createElement('div');d.className='message ai image-message';
     d.innerHTML=`<div><strong>正在生成图片…</strong></div><div class="image-loading" style="display:flex;align-items:center;gap:10px;padding:10px 0;"><div class="thinking-dot"></div><div class="thinking-dot"></div><div class="thinking-dot"></div><span>AI 正在创作“${prompt}”</span></div>`;
     c.appendChild(d);c.scrollTop=c.scrollHeight;
-    const img=new Image();img.crossOrigin='anonymous';img.src=generateImageUrl(prompt);img.alt=prompt;
-    img.onload=()=>{
-      d.innerHTML=`<div><strong>生成结果：</strong>${prompt}</div><img src="${img.src}" alt="${prompt}" style="max-width:100%;border-radius:10px;margin-top:10px;cursor:pointer;" /><div class="image-actions"><button class="image-btn preview-btn">放大预览</button><button class="image-btn save-btn">保存到相册</button></div><div class="attribution">由牦牛AI生成</div>`;
-      d.querySelector('img').addEventListener('click',()=>openImagePreview(img.src));
-      d.querySelector('.preview-btn').addEventListener('click',()=>openImagePreview(img.src));
-      d.querySelector('.save-btn').addEventListener('click',()=>saveImage(img.src,prompt));
+
+    try {
+      const res = await fetch(IMAGE_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + API_KEY
+        },
+        body: JSON.stringify({
+          model: IMAGE_MODEL,
+          prompt: prompt,
+          size: '1K',
+          extra_body: { response_format: 'url' }
+        })
+      });
+
+      if(!res.ok) {
+        const errText = await res.text().catch(()=> '');
+        throw new Error('HTTP ' + res.status + ' ' + errText.slice(0, 100));
+      }
+      const data = await res.json();
+      const url = data.data?.[0]?.url;
+      if(!url) throw new Error('未获取到图片URL');
+
+      d.innerHTML=`<div><strong>生成结果：</strong>${prompt}</div><img src="${url}" alt="${prompt}" style="max-width:100%;border-radius:10px;margin-top:10px;cursor:pointer;" /><div class="image-actions"><button class="image-btn" onclick="window.open('${url}','_blank')">原图链接</button></div><div class="attribution">由牦牛AI生成</div>`;
+      d.querySelector('img').addEventListener('click',()=>window.open(url, '_blank'));
       c.scrollTop=c.scrollHeight;
-    };
-    img.onerror=()=>{
-      d.innerHTML=`<div><strong>图片生成失败</strong></div><div>描述：${prompt}</div><div style="color:var(--dim);">请稍后重试，或尝试更简洁的描述词。</div>`;
+    } catch(err) {
+      d.innerHTML=`<div><strong>图片生成失败</strong></div><div style="color:var(--dim);font-size:12px;margin-top:6px;">${err.message}</div>`;
       c.scrollTop=c.scrollHeight;
-    };
+    }
   }
 
   async function sendMessage(){
@@ -572,7 +582,7 @@ ${Object.keys(classmates).map(n=>n.replace('（牦牛本人）','')).join('、')
   }
 
   document.addEventListener('DOMContentLoaded',function(){
-    create3DParticleField();createDataStream();createCoreParticles();bootLogAnimation();
+    bootLogAnimation();
     document.getElementById('sendButton').addEventListener('click',sendMessage);
     document.getElementById('exitButton').addEventListener('click',showShutdown);
     document.getElementById('messageInput').addEventListener('keypress',e=>{if(e.key==='Enter')sendMessage();});
