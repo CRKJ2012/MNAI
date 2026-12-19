@@ -28,6 +28,7 @@
   .card p,.card li{color:var(--dim);font-size:14px;line-height:1.8;}
   .card ul{padding-left:18px;margin-top:8px;}
   .card ul li::marker{color:var(--accent);}
+  .highlight{color:var(--text);font-weight:600;}
 
   .dl-row{display:flex;flex-direction:column;gap:14px;margin-top:16px;}
   .download-btn{
@@ -67,15 +68,15 @@
 <div class="wrap">
   <header>
     <h1><span class="badge">九班</span>牦牛AI</h1>
-    <p>八年级九班专属智能助手<br>支持真实 AI 问答、图片生成与单次会话记忆</p>
+    <p>八年级九班专属智能助手<br>史诗重构，真正装上“九班专属大脑”</p>
   </header>
 
   <div class="card">
     <h2>📱 下载安卓版</h2>
     <p>专为九班同学打造的手机客户端，请下载后安装。</p>
     <div class="dl-row">
-      <!-- 指向同级目录下的安装包 -->
-      <a class="download-btn" href="./Setup.apk" download="Setup.apk">下载安装包 (Setup.apk)</a>
+      <!-- 修复了大小写，指向同级目录下的小写 setup.apk -->
+      <a class="download-btn" href="./setup.apk" download="setup.apk">下载安装包 (setup.apk)</a>
       <div class="dl-meta">
         <span>版本：<b>v2.1.1</b></span>
         <span>更新：<b>2026年12月5日</b></span>
@@ -85,17 +86,16 @@
     <div class="download-note">
       如果点击按钮没反应，请在 GitHub 页面点击 <b>View Raw</b> 或在 Releases 页面下载。<br>
       安装时如提示风险，请选择 <b>“继续安装”</b>。<br>
-      <b>💡 苹果 (iOS) 或 Windows 用户：</b>请直接滑到页面最下方，使用网页版进行聊天体验。
+      <b>💡 苹果 (iOS) 或 Windows 用户：</b>无需下载安装包，请直接滑到页面最下方，使用网页版进行无缝体验。
     </div>
     
-    <h2 style="margin-top:24px;">📝 版本演进 (v1.0 至 v2.1.1)</h2>
+    <h2 style="margin-top:28px;">🚀 v2.1.1 核心进化</h2>
     <ul>
-      <li><b>🧠 核心引擎重做：</b>彻底移除了早期版本无效的爬虫式“假搜索”，全面接入真实 AI 模型，回答更聪明、逻辑更连贯。</li>
-      <li><b>💾 引入会话记忆：</b>支持单次对话上下文记忆，AI 能听懂你前面说的话，不再“聊一句忘一句”。</li>
-      <li><b>🎨 界面与排版重构：</b>推倒重做了启动动画与 UI 设计，摒弃刺眼光效，改为极简科技风。修复了手机端底部输入框拥挤、排版错乱的问题。</li>
-      <li><b>🏫 班级数据注入：</b>将全班 62 位同学与最新教师团队（如化学申亚兰、体育何军等）深度植入模型，AI 真正认识九班。</li>
-      <li><b>🖼️ 图片生成升级：</b>更换为更稳定的 Agnes 图像生成接口，解决之前“瞎画乱画”的问题，支持预览与保存原图。</li>
-      <li><b>✨ 其他细节：</b>放开模型对 emoji 的使用限制，回答更活泼；优化了打字机效果与消息滚动体验。</li>
+      <li><b>🧠 告别“人工智障”：</b>彻底删除早期无效的爬虫搜索，接入真 AI 大模型，逻辑连贯，对答如流。</li>
+      <li><b>💾 拒绝“聊完就忘”：</b>新增上下文记忆模块，AI 能听懂前文，交流体验逼近真人。</li>
+      <li><b>🏫 九班专属百事通：</b>62 位同学与最新阵容教师天团（申亚兰、何军、单义林等）深度植入。</li>
+      <li><b>🎨 UI 焕然一新：</b>推倒重做极简科技风界面，彻底解决手机端排版痛点，输入如丝般顺滑。</li>
+      <li><b>🖼️ 图像生成大换血：</b>抛弃旧接口，画质跃升，一键出高清大图并支持保存。</li>
     </ul>
   </div>
 
@@ -120,7 +120,11 @@
 <script>
 (function(){
   const API_KEY='sk-Yk0gwDc3Wy86gtcMpH1pdCExAJJQ9hQJSjBdJujqz1K7dq53';
-  const API_URL='https://apihub.agnes-ai.com/v1/chat/completions';
+  // 主接口备用接口
+  const API_URLS = [
+    'https://apihub.agnes-ai.cn/v1/chat/completions',
+    'https://apihub.agnes-ai.com/v1/chat/completions'
+  ];
   const API_MODEL='agnes-3.0-flash';
   const history=[];
 
@@ -140,22 +144,36 @@
     const text=input.value.trim();
     if(!text)return;
     add(text,'user');input.value='';btn.disabled=true;
-    try{
-      const msgs=[{role:'system',content:'你是牦牛AI，八年级九班的专属智能助手。回答简洁、友好，可以多用emoji。'},...history.slice(-10),{role:'user',content:text}];
-      const res=await fetch(API_URL,{
-        method:'POST',
-        headers:{'Content-Type':'application/json','Authorization':'Bearer '+API_KEY},
-        body:JSON.stringify({model:API_MODEL,messages:msgs,temperature:0.7,max_tokens:600})
-      });
-      if(!res.ok)throw new Error('HTTP '+res.status);
-      const data=await res.json();
-      const reply=data?.choices?.[0]?.message?.content||'（空回复）';
+    
+    let success = false;
+    let reply = '';
+
+    const msgs=[{role:'system',content:'你是牦牛AI，八年级九班的专属智能助手。回答简洁、友好，可以多用emoji。'},...history.slice(-10),{role:'user',content:text}];
+
+    // 轮询尝试节点
+    for (const url of API_URLS) {
+      try {
+        const res = await fetch(url, {
+          method:'POST',
+          headers:{'Content-Type':'application/json','Authorization':'Bearer '+API_KEY},
+          body:JSON.stringify({model:API_MODEL,messages:msgs,temperature:0.7,max_tokens:600})
+        });
+        if(res.ok) {
+          const data = await res.json();
+          reply = data?.choices?.[0]?.message?.content;
+          if(reply) { success = true; break; }
+        }
+      } catch(e) { continue; }
+    }
+
+    if (success) {
       history.push({role:'user',content:text});
       history.push({role:'assistant',content:reply});
       add(reply,'ai');
-    }catch(e){
-      add('请求失败：'+e.message,'ai');
-    }finally{btn.disabled=false;}
+    } else {
+      add('⚠️ 接口连接失败，请检查网络环境。','ai');
+    }
+    btn.disabled=false;
   }
 
   btn.addEventListener('click',send);
